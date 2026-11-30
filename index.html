@@ -67,7 +67,9 @@ button.share:disabled{background:transparent;color:var(--soft);box-shadow:inset 
 .sheet-btns button,.sheet-btns a{font-family:var(--display);font-size:16px;text-align:center;text-decoration:none;padding:11px 14px;border-radius:999px;
   border:0;cursor:pointer;background:var(--orange);color:var(--blue)}
 .sheet-box.how h2{font-family:var(--display);font-weight:400;font-size:22px;color:var(--orange);margin:4px 0 0;letter-spacing:.04em}
-.sheet-box.how ul{margin:0;padding-left:18px;display:grid;gap:10px;font-size:15px;line-height:1.5}
+.how-list{display:grid;grid-template-columns:auto 1fr;gap:12px 14px;font-size:15px;line-height:1.5;align-items:start}
+.how-list b{white-space:nowrap}
+.how-list div{min-width:0}
 .sheet-box.how b{color:var(--orange);font-weight:800}
 .how-outro{margin:2px 0 0;font-size:15px;color:var(--white);text-align:center}
 .sheet-rule{border:0;border-top:1px solid rgba(255,255,255,.55);margin:4px 0}
@@ -122,15 +124,15 @@ button.share:disabled{background:transparent;color:var(--soft);box-shadow:inset 
 <div class="sheet" id="howto" hidden>
   <div class="sheet-box how" role="dialog" aria-label="게임 방법">
     <h2>HOW TO PLAY</h2>
-    <ul>
-      <li><b>점프</b> — 화면을 탭하면 점프! 길게 누르면 더 높이 뛸 수 있어요.<span class="pc"> (PC는 <kbd>SPACE</kbd>)</span></li>
-      <li><b>고깔</b> — 주황 고깔에 부딪히면 게임오버! 점프해서 피해야 해요.</li>
-      <li><b>도깨비불</b> — 도깨비불을 모으면 +20~30점!</li>
-      <li><b>딱 1분만</b> — 딱 1분만 버티면 깃발이 나와요. 깃발을 통과하면 +100점! 그 뒤로는 계속 달릴 수 있어요.</li>
-      <li><b>기록</b> — 게임이 끝나면 기록 카드를 SNS에 공유할 수 있어요.</li>
-    </ul>
+    <div class="how-list">
+      <b>점프</b><div>화면을 탭하면 점프!<br>길게 누르면 더 높이 뛸 수 있어요.<span class="pc"><br>PC에서는 <kbd>SPACE</kbd> 키로 점프해요.</span></div>
+      <b>고깔</b><div>주황 고깔에 부딪히면 게임오버!<br>점프해서 피해야 해요.</div>
+      <b>도깨비불</b><div>도깨비불을 모으면 +20~30점!</div>
+      <b>딱 1분만</b><div>딱 1분만 버티면 깃발이 나와요.<br>깃발을 통과하면 +100점!<br>그 뒤로는 계속 달릴 수 있어요.</div>
+      <b>기록</b><div>게임이 끝나면 기록 카드를<br>SNS에 공유할 수 있어요.</div>
+    </div>
     <p class="how-outro">그럼 '딱 1분만' 들으며 같이 숨차게 달려볼까요?</p>
-    <div class="sheet-btns"><button type="button" id="howClose">알겠어요</button></div>
+    <div class="sheet-btns"><button type="button" id="howClose">GO</button></div>
     <button type="button" class="sheet-close" id="howX" aria-label="닫기">✕</button>
   </div>
 </div>
