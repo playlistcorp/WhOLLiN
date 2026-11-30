@@ -69,6 +69,7 @@ button.share:disabled{background:transparent;color:var(--soft);box-shadow:inset 
 .sheet-box.how h2{font-family:var(--display);font-weight:400;font-size:22px;color:var(--orange);margin:4px 0 0;letter-spacing:.04em}
 .sheet-box.how ul{margin:0;padding-left:18px;display:grid;gap:10px;font-size:15px;line-height:1.5}
 .sheet-box.how b{color:var(--orange);font-weight:800}
+.how-outro{margin:2px 0 0;font-size:15px;color:var(--white);text-align:center}
 .sheet-rule{border:0;border-top:1px solid rgba(255,255,255,.55);margin:4px 0}
 .sheet-cover{width:140px!important;height:140px;margin:0 auto;border-radius:12px}
 .sheet-close{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:var(--white);color:var(--blue);font-size:16px;cursor:pointer}
@@ -121,13 +122,14 @@ button.share:disabled{background:transparent;color:var(--soft);box-shadow:inset 
   <div class="sheet-box how" role="dialog" aria-label="게임 방법">
     <h2>HOW TO PLAY</h2>
     <ul>
-      <li><b>점프</b> — 화면 탭 <span class="pc">또는 <kbd>SPACE</kbd></span>. 길게 누르면 더 높이 뛰어요.</li>
-      <li><b>꼬깔</b> — 주황 꼬깔에 부딪히면 끝! 넘어서 가요.</li>
-      <li><b>도깨비불</b> — 흰 도깨비불을 모으면 +20~30점.</li>
-      <li><b>1분</b> — 1분을 버티면 깃발이 나와요. 통과하면 +100점, 그 뒤로는 계속 달려요.</li>
+      <li><b>점프</b> — 화면을 탭하면 점프! 길게 누르면 더 높이 뛸 수 있어요.<span class="pc"> (PC는 <kbd>SPACE</kbd>)</span></li>
+      <li><b>고깔</b> — 주황 고깔에 부딪히면 게임오버! 점프해서 피해야 해요.</li>
+      <li><b>도깨비불</b> — 도깨비불을 모으면 +20~30점!</li>
+      <li><b>딱 1분만</b> — 딱 1분만 버티면 깃발이 나와요. 깃발을 통과하면 +100점! 그 뒤로는 계속 달릴 수 있어요.</li>
       <li><b>기록</b> — 게임이 끝나면 기록 카드를 SNS에 공유할 수 있어요.</li>
     </ul>
-    <div class="sheet-btns"><button type="button" id="howClose">알겠어요!</button></div>
+    <p class="how-outro">그럼 '딱 1분만' 들으며 같이 숨차게 달려볼까요?</p>
+    <div class="sheet-btns"><button type="button" id="howClose">알겠어요</button></div>
     <button type="button" class="sheet-close" id="howX" aria-label="닫기">✕</button>
   </div>
 </div>
@@ -181,16 +183,16 @@ function doJump(){ P.vy=-11; P.ground=false; buffer=0; holdT=0; }
 function spawn(){
   const lvl=Math.min(3,Math.floor(time/20));          // 20초마다 장애물 조합이 늘어남
   const r=Math.random(), x=W+20;
-  let topH;                                            // 장애물 중 가장 높은 꼬깔
+  let topH;                                            // 장애물 중 가장 높은 고깔
   if(r<0.35){ obs.push({k:'cone',x,w:26,h:32}); topH=32; }
   else if(r<0.65 || lvl<1){ obs.push({k:'cone',x,w:30,h:42}); topH=42; }
   else if(r<0.8){ obs.push({k:'cone',x,w:34,h:56}); topH=56; }
   else { obs.push({k:'cone',x,w:26,h:32}); obs.push({k:'cone',x:x+28,w:30,h:42}); topH=42;
          if(lvl>=2) obs.push({k:'cone',x:x+58,w:26,h:32}); }
   gap = 300 + Math.random()*260 + speed*16;
-  // 가산점 아이템(도깨비불): 꼬깔 위 또는 꼬깔 사이 길 위
+  // 가산점 아이템(도깨비불): 고깔 위 또는 고깔 사이 길 위
   const q=Math.random();
-  if(q<0.35) items.push({x:x+8, y:GROUND-topH-62, v:30});               // 꼬깔 위: 점프하면서 먹기
+  if(q<0.35) items.push({x:x+8, y:GROUND-topH-62, v:30});               // 고깔 위: 점프하면서 먹기
   else if(q<0.65) items.push({x:x+gap*0.5, y:GROUND-28, v:20});         // 땅 위: 달리면서 먹기
   else if(q<0.8) items.push({x:x+gap*0.5, y:GROUND-118, v:30});         // 공중: 길게 눌러 높이 뛰어야 먹기
 }
