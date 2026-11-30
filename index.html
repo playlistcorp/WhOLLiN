@@ -362,7 +362,6 @@ function readyScreen(){
   const n=W<700;                       // 폰: 로고를 조금 올리고 문구를 캐릭터 위로
   logo(IMG.title,n?64:92,n?240:340);
   g.textAlign='center'; g.fillStyle=C.white; g.font=(n?16:18)+'px "Black Han Sans", sans-serif';
-  g.fillText('숨차게 달려가고 있어 날 꼭 안아 줘',W/2,n?136:172);
   g.fillStyle=C.orange; g.fillText(n?'화면을 탭해서 출발':'탭 또는 SPACE로 출발',W/2,n?160:200);
 }
 function overScreen(){
