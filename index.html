@@ -95,6 +95,7 @@ button.share:disabled{background:transparent;color:var(--soft);box-shadow:inset 
 <div class="help">
   <div class="actions">
     <button class="share x" id="howBtn" type="button">HOW TO PLAY</button>
+    <button class="share x" id="homeBtn" type="button" hidden>처음으로</button>
     <button class="share" id="restartBtn" type="button" hidden>다시 달려보기</button>
     <button class="share btn-share" id="shareBtn" type="button" disabled hidden>기록 공유하기</button>
     <a class="share x" id="share" href="#" target="_blank" rel="noopener" aria-disabled="true" hidden>X에 올리기</a>
@@ -155,14 +156,14 @@ fit(); addEventListener('resize',()=>{fit();draw();});
 /* 저장 */
 let best=0; try{best=+localStorage.getItem('ddak1-best')||0}catch(e){}
 const bestEl=document.getElementById('best'), shareEl=document.getElementById('share');
-const shareBtn=document.getElementById('shareBtn'), restartBtn=document.getElementById('restartBtn'), howBtn=document.getElementById('howBtn'), howto=document.getElementById('howto');
+const shareBtn=document.getElementById('shareBtn'), restartBtn=document.getElementById('restartBtn'), homeBtn=document.getElementById('homeBtn'), howBtn=document.getElementById('howBtn'), howto=document.getElementById('howto');
 bestEl.textContent='BEST '+best;
 
 /* 상태 */
 let phase=0, state='ready', speed, dist, score, time, obs, items, pops, bonus, gap, frame, puffs, flag, cleared, clearT, pinX;
 const P={x:70,y:GROUND,vy:0,hold:false,ground:true};
 function reset(){
-  shareBtn.hidden=true; restartBtn.hidden=true;   // 달리는 동안엔 버튼 숨김
+  shareBtn.hidden=true; restartBtn.hidden=true; homeBtn.hidden=true;   // 달리는 동안엔 버튼 숨김
   howBtn.hidden = state!=='ready';
   speed=8; dist=0; score=0; time=0; obs=[]; items=[]; pops=[]; bonus=0; gap=520; frame=0; puffs=[];
   flag=null; cleared=false; clearT=0; pinX=150;
@@ -251,7 +252,7 @@ function die(){
   const line = `♬딱 1분만 숨차게 달려가고 있어~♬\n\nWhOLLiN의 '딱 1분만' 들으면서 같이 달려볼래?\n🔗 ${GAME_URL}\n\n#WhOLLiN #홀린 #다가서다 #CLOSER #딱1분만`;
   shareEl.href='https://twitter.com/intent/tweet?text='+encodeURIComponent(line);
   shareEl.setAttribute('aria-disabled','false');
-  shareBtn.disabled=false; shareBtn.hidden=false; restartBtn.hidden=false; lastShare={score:s,cleared,line};
+  shareBtn.disabled=false; shareBtn.hidden=false; restartBtn.hidden=false; homeBtn.hidden=false; lastShare={score:s,cleared,line};
 }
 let lastShare=null;
 
@@ -470,6 +471,8 @@ btnNative.addEventListener('click',async()=>{
 });
 btnAgain.addEventListener('click',()=>{ sheet.hidden=true; startRun(); });
 restartBtn.addEventListener('click',e=>{ e.stopPropagation(); startRun(); });
+function goHome(){ state='ready'; reset(); sheet.hidden=true; }
+homeBtn.addEventListener('click',e=>{ e.stopPropagation(); goHome(); });
 howBtn.addEventListener('click',e=>{ e.stopPropagation(); howto.hidden=false; });
 ['howClose','howX'].forEach(id=>document.getElementById(id).addEventListener('click',()=>{ howto.hidden=true; }));
 howto.addEventListener('click',e=>{ if(e.target===howto) howto.hidden=true; });
