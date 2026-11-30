@@ -251,7 +251,7 @@ function die(){
   state='over';
   const s=Math.floor(score);
   if(s>best){best=s;try{localStorage.setItem('ddak1-best',best)}catch(e){} bestEl.textContent='BEST '+best;}
-  const line = `♬딱 1분만 숨차게 달려가고 있어~♬\n\nWhOLLiN의 '딱 1분만' 들으면서 같이 달려볼래?\n🔗 ${GAME_URL}\n\n#WhOLLiN #홀린 #다가서다 #CLOSER #딱1분만`;
+  const line = `♬딱 1분만 숨차게 달려가고 있어~♬\n\nWhOLLiN의 '딱 1분만' 들으면서 같이 달려볼래?\n🔗 ${GAME_URL}\n\nWhOLLiN의 '딱 1분만' 들어볼래?\n💿 https://lnk.to/WhOLLiN_CLOSER\n\n#WhOLLiN #홀린 #다가서다 #CLOSER #딱1분만`;
   shareEl.href='https://twitter.com/intent/tweet?text='+encodeURIComponent(line);
   shareEl.setAttribute('aria-disabled','false');
   shareBtn.disabled=false; shareBtn.hidden=false; restartBtn.hidden=false; homeBtn.hidden=false; lastShare={score:s,cleared,line};
