@@ -66,9 +66,9 @@ button.share:disabled{background:transparent;color:var(--soft);box-shadow:inset 
 .sheet-btns{display:grid;gap:8px}
 .sheet-btns button,.sheet-btns a{font-family:var(--display);font-size:16px;text-align:center;text-decoration:none;padding:11px 14px;border-radius:999px;
   border:0;cursor:pointer;background:var(--orange);color:var(--blue)}
-.sheet-btns a#btnX2,.sheet-btns button#btnCopy{background:transparent;color:var(--white);box-shadow:inset 0 0 0 1.5px var(--white)}
+.sheet-rule{border:0;border-top:1px solid rgba(255,255,255,.55);margin:4px 0}
+.sheet-cover{width:140px!important;height:140px;margin:0 auto;border-radius:12px}
 .sheet-close{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:var(--white);color:var(--blue);font-size:16px;cursor:pointer}
-.sheet-hint{font-size:12px;color:var(--soft);text-align:center}
 .share:focus-visible{outline:2px solid var(--white);outline-offset:3px}
 .share[aria-disabled="true"]{background:transparent;color:var(--soft);box-shadow:inset 0 0 0 1.5px var(--soft);pointer-events:none}
 </style>
@@ -92,7 +92,7 @@ button.share:disabled{background:transparent;color:var(--soft);box-shadow:inset 
   <div><span class="pc"><kbd>SPACE</kbd> <kbd>↑</kbd> 또는 화면 탭으로 점프</span><span class="touch">화면을 탭하면 점프</span> · 길게 누르면 더 높이 · 도깨비불 +20~30점</div>
   <div class="actions">
     <button class="share btn-share" id="shareBtn" type="button" disabled>기록 공유하기</button>
-    <a class="share x" id="share" href="#" target="_blank" rel="noopener" aria-disabled="true">X에 올리기</a>
+    <a class="share x" id="share" href="#" target="_blank" rel="noopener" aria-disabled="true" hidden>X에 올리기</a>
   </div>
 </div>
 
@@ -100,13 +100,16 @@ button.share:disabled{background:transparent;color:var(--soft);box-shadow:inset 
   <div class="sheet-box" role="dialog" aria-label="기록 카드 공유">
     <img id="cardImg" alt="기록 카드 미리보기">
     <div class="sheet-btns">
-      <button type="button" id="btnNative" hidden>공유하기 (인스타·위버스·카톡)</button>
-      <a id="btnSave" download="ddak1min_run.png">이미지 저장</a>
-      <button type="button" id="btnCopy">링크 복사</button>
-      <a id="btnX2" href="#" target="_blank" rel="noopener">X에 올리기</a>
+      <button type="button" id="btnAgain">다시 달려보기</button>
+      <button type="button" id="btnNative" hidden>SNS에 결과 공유하기</button>
+      <a id="btnSave" download="ddak1min_run.png">이미지 저장하기</a>
+    </div>
+    <hr class="sheet-rule">
+    <img class="sheet-cover" id="sheetCover" alt="CLOSER 앨범 커버">
+    <div class="sheet-btns">
+      <a id="btnListen" href="https://lnk.to/WhOLLiN_CLOSER" target="_blank" rel="noopener">💿 WhOLLiN의 '딱 1분만' 들으러 가기</a>
     </div>
     <button type="button" class="sheet-close" id="btnClose" aria-label="닫기">✕</button>
-    <div class="sheet-hint" id="sheetHint">인스타 스토리에는 저장한 이미지를 올리고 링크 스티커를 붙여주세요.</div>
   </div>
 </div>
 
@@ -220,7 +223,7 @@ function die(){
   music.menu(0.8);
   const s=Math.floor(score);
   if(s>best){best=s;try{localStorage.setItem('ddak1-best',best)}catch(e){} bestEl.textContent='BEST '+best;}
-  const line = `딱 1분만 런 ${s}점!\n💿딱 1분만 들으러 가기\nhttps://lnk.to/WhOLLiN_CLOSER\n#WhOLLiN #홀린 #다가서다 #CLOSER #딱1분만`;
+  const line = `딱 1분만 숨차게 달려가고 있어 (${s.toLocaleString('ko-KR')}점)\n딱 1분만 들으면서 같이 달려갈래?\n💿 WhOLLiN의 '딱 1분만' 들으러 가기\nhttps://lnk.to/WhOLLiN_CLOSER\n#WhOLLiN #홀린 #다가서다 #CLOSER #딱1분만`;
   shareEl.href='https://twitter.com/intent/tweet?text='+encodeURIComponent(line);
   shareEl.setAttribute('aria-disabled','false');
   shareBtn.disabled=false; lastShare={score:s,cleared,line};
@@ -402,67 +405,47 @@ const music=(()=>{
 /* ─── 기록 카드(세로 1080×1920) + 공유 시트 ─── */
 const GAME_URL='https://playlistcorp.github.io/WhOLLiN/';
 const sheet=document.getElementById('sheet'), cardImg=document.getElementById('cardImg');
-const btnNative=document.getElementById('btnNative'), btnSave=document.getElementById('btnSave'), btnCopy=document.getElementById('btnCopy'), btnX2=document.getElementById('btnX2'), btnClose=document.getElementById('btnClose'), sheetHint=document.getElementById('sheetHint');
+const btnNative=document.getElementById('btnNative'), btnSave=document.getElementById('btnSave'), btnAgain=document.getElementById('btnAgain'), btnClose=document.getElementById('btnClose'), sheetCover=document.getElementById('sheetCover');
 let cardBlob=null, cardURL=null;
 
 async function drawCard(info){
   try{ await Promise.all([document.fonts.load('80px "Black Han Sans"'), document.fonts.load('40px "Gothic A1"')]); }catch(e){}
-  const c=document.createElement('canvas'); c.width=1080; c.height=1920; const x=c.getContext('2d');
-  const CW=1080, GR=1150;
-  x.fillStyle=C.blue; x.fillRect(0,0,CW,1920);
+  const CW=1080, CH=1350, GR=1230;
+  const c=document.createElement('canvas'); c.width=CW; c.height=CH; const x=c.getContext('2d');
+  x.fillStyle=C.blue; x.fillRect(0,0,CW,CH);
   const put=(img,cy,w)=>{ if(!img.complete||!img.naturalWidth) return 0; const h=w*img.naturalHeight/img.naturalWidth; x.drawImage(img,(CW-w)/2,cy,w,h); return h; };
-  const rr=(X,Y,W2,H2,R)=>{ x.beginPath(); x.moveTo(X+R,Y); x.arcTo(X+W2,Y,X+W2,Y+H2,R); x.arcTo(X+W2,Y+H2,X,Y+H2,R); x.arcTo(X,Y+H2,X,Y,R); x.arcTo(X,Y,X+W2,Y,R); x.closePath(); };
-  // 상단 로고
-  let y=80; y+=put(IMG.logo,y,250)+44;
-  y+=put(IMG.swy,y,500)+22;
-  y+=put(IMG.title,y,370)+18;
+  let y=90; y+=put(IMG.logo,y,260)+50;
+  y+=put(IMG.swy,y,520)+24;
+  y+=put(IMG.title,y,380)+20;
   x.textAlign='center'; x.textBaseline='alphabetic';
-  x.fillStyle=C.orange; x.font='60px "Black Han Sans", sans-serif'; x.fillText('RUN',CW/2,y+54); y+=54;
-  // 점수
-  x.fillStyle=C.orange; x.font='220px "Black Han Sans", sans-serif'; const sc=String(info.score), sw=x.measureText(sc).width;
-  x.fillText(sc,CW/2-36,y+250);
-  x.textAlign='left'; x.fillStyle=C.white; x.font='56px "Black Han Sans", sans-serif'; x.fillText('점',CW/2-36+sw/2+16,y+250); x.textAlign='center';
-  x.fillStyle=C.soft; x.font='500 34px "Gothic A1", sans-serif'; x.fillText(info.cleared?'딱 1분 완주 성공! 숨차게 달려가고 있어':'괜찮아! 다시 달리면 돼',CW/2,y+325);
-  // 달리는 장면
+  x.fillStyle=C.white; x.font='60px "Black Han Sans", sans-serif'; x.fillText('RUN',CW/2,y+54); y+=54;
+  x.fillStyle=C.orange; x.font='230px "Black Han Sans", sans-serif'; const sc=String(info.score), sw=x.measureText(sc).width;
+  x.fillText(sc,CW/2-36,y+265);
+  x.textAlign='left'; x.fillStyle=C.white; x.font='58px "Black Han Sans", sans-serif'; x.fillText('점',CW/2-36+sw/2+16,y+265); x.textAlign='center';
+  x.fillStyle=C.soft; x.font='500 36px "Gothic A1", sans-serif'; x.fillText(info.cleared?'딱 1분 완주 성공! 숨차게 달려가고 있어':'괜찮아! 다시 달리면 돼',CW/2,y+345);
   x.fillStyle=C.orange; x.fillRect(0,GR-4,CW,10);
   x.fillStyle=C.deep; for(let i=0;i<16;i++){ x.fillRect((i*173)%CW, GR+30+(i*29)%60, 24+(i%3)*14, 5); }
-  const run=IMG.run; if(run.complete&&run.naturalWidth){ const h=270, w=h*run.naturalWidth/run.naturalHeight; x.drawImage(run,170,GR-h,w,h); }
+  const run=IMG.run; if(run.complete&&run.naturalWidth){ const h=290, w=h*run.naturalWidth/run.naturalHeight; x.drawImage(run,170,GR-h,w,h); }
   const cone=(cx,h)=>{ x.fillStyle=C.orange; x.beginPath(); x.moveTo(cx,GR-h); x.lineTo(cx+h*0.42,GR); x.lineTo(cx-h*0.42,GR); x.closePath(); x.fill(); x.fillStyle=C.white; x.fillRect(cx-h*0.12,GR-h*0.5,h*0.24,10); };
-  cone(720,105); cone(880,140);
-  // 앨범 커버 + 음원 링크
-  const cy=GR+110, cs=280;
-  if(IMG.cover.complete&&IMG.cover.naturalWidth){ x.save(); rr((CW-cs)/2,cy,cs,cs,22); x.clip(); x.drawImage(IMG.cover,(CW-cs)/2,cy,cs,cs); x.restore(); }
-  x.fillStyle=C.white; x.font='38px "Black Han Sans", sans-serif'; x.fillText('💿 딱 1분만 들으러 가기',CW/2,cy+cs+66);
-  x.fillStyle=C.orange; x.font='800 38px "Gothic A1", sans-serif'; x.fillText('lnk.to/WhOLLiN_CLOSER',CW/2,cy+cs+120);
-  // 나도 달려보기 버튼
-  const by=cy+cs+160, bw=520, bh=88;
-  x.fillStyle=C.orange; rr((CW-bw)/2,by,bw,bh,44); x.fill();
-  x.fillStyle=C.blue; x.font='40px "Black Han Sans", sans-serif'; x.textBaseline='middle'; x.fillText('나도 달려보기',CW/2,by+bh/2+2); x.textBaseline='alphabetic';
-  x.fillStyle=C.soft; x.font='500 28px "Gothic A1", sans-serif'; x.fillText('#WhOLLiN #홀린 #다가서다 #CLOSER #딱1분만',CW/2,by+bh+58);
+  cone(720,110); cone(880,150);
   return new Promise(res=>c.toBlob(res,'image/png'));
 }
 async function openSheet(){
   if(!lastShare) return;
-  sheet.hidden=false; cardImg.removeAttribute('src'); sheetHint.textContent='카드를 만드는 중…';
+  sheet.hidden=false; cardImg.removeAttribute('src');
+  if(IMG.cover.src) sheetCover.src=IMG.cover.src;
   cardBlob=await drawCard(lastShare);
   if(cardURL) URL.revokeObjectURL(cardURL); cardURL=URL.createObjectURL(cardBlob);
-  cardImg.src=cardURL; btnSave.href=cardURL; btnX2.href=shareEl.href;
+  cardImg.src=cardURL; btnSave.href=cardURL;
   const file=new File([cardBlob],'ddak1min_run.png',{type:'image/png'});
-  const canNative = !!(navigator.share && navigator.canShare && navigator.canShare({files:[file]}));
-  btnNative.hidden=!canNative;
-  sheetHint.textContent = canNative ? '공유하기 → 인스타 스토리 · 위버스 · 카톡 중 선택. 스토리에는 링크 스티커로 게임 주소를 붙여주세요.' : '이미지를 저장해서 인스타 스토리·위버스에 올리고, 링크를 함께 붙여주세요.';
+  btnNative.hidden = !(navigator.share && navigator.canShare && navigator.canShare({files:[file]}));
 }
 btnNative.addEventListener('click',async()=>{
   if(!cardBlob) return;
   const file=new File([cardBlob],'ddak1min_run.png',{type:'image/png'});
-  try{ await navigator.share({files:[file], title:'딱 1분만 런', text:lastShare.line+'\n'+GAME_URL}); }catch(e){}
+  try{ await navigator.share({files:[file], title:'딱 1분만 런', text:lastShare.line}); }catch(e){}
 });
-btnCopy.addEventListener('click',async()=>{
-  const t=lastShare.line+'\n'+GAME_URL;
-  try{ await navigator.clipboard.writeText(t); btnCopy.textContent='복사됐어요!'; }
-  catch(e){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); btnCopy.textContent='복사됐어요!';}catch(_){ btnCopy.textContent='복사 실패'; } ta.remove(); }
-  setTimeout(()=>btnCopy.textContent='링크 복사',1600);
-});
+btnAgain.addEventListener('click',()=>{ sheet.hidden=true; jump(); });
 btnClose.addEventListener('click',()=>{ sheet.hidden=true; });
 sheet.addEventListener('click',e=>{ if(e.target===sheet) sheet.hidden=true; });
 shareBtn.addEventListener('click',e=>{ e.stopPropagation(); openSheet(); });
