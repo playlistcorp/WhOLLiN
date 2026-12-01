@@ -476,18 +476,20 @@ async function drawCard(info){
   const c=document.createElement('canvas'); c.width=CW; c.height=CH; const x=c.getContext('2d');
   x.fillStyle=C.blue; x.fillRect(0,0,CW,CH);
   const put=(img,cy,w)=>{ if(!img.complete||!img.naturalWidth) return 0; const h=w*img.naturalHeight/img.naturalWidth; x.drawImage(img,(CW-w)/2,cy,w,h); return h; };
-  let y=90; y+=put(IMG.logo,y,260)+50;
-  y+=put(IMG.swy,y,520)+24;
-  y+=put(IMG.title,y,380)+20;
+  let y=70; y+=put(IMG.logo,y,220)+36;
+  y+=put(IMG.swy,y,460)+18;
+  y+=put(IMG.title,y,330)+14;
   x.textAlign='center'; x.textBaseline='alphabetic';
-  x.fillStyle=C.white; x.font='60px "Black Han Sans", sans-serif'; x.fillText('RUN',CW/2,y+54); y+=54;
-  x.fillStyle=C.orange; x.font='230px "Black Han Sans", sans-serif'; const sc=String(info.score), sw=x.measureText(sc).width;
-  x.fillText(sc,CW/2-36,y+265);
-  x.textAlign='left'; x.fillStyle=C.white; x.font='58px "Black Han Sans", sans-serif'; x.fillText('점',CW/2-36+sw/2+16,y+265); x.textAlign='center';
-  x.fillStyle=C.soft; x.font='500 36px "Gothic A1", sans-serif'; x.fillText(info.ending ? info.ending.h : (info.cleared?'딱 1분만 완주 성공!':'괜찮아!'),CW/2,y+345);
+  x.fillStyle=C.white; x.font='52px "Black Han Sans", sans-serif'; x.fillText('RUN',CW/2,y+48); y+=40;
+  x.fillStyle=C.orange; x.font='200px "Black Han Sans", sans-serif'; const sc=String(info.score), sw=x.measureText(sc).width;
+  x.fillText(sc,CW/2-36,y+230);
+  x.textAlign='left'; x.fillStyle=C.white; x.font='54px "Black Han Sans", sans-serif'; x.fillText('점',CW/2-36+sw/2+16,y+230); x.textAlign='center';
+  const e=info.ending||{h:info.cleared?'딱 1분만 완주 성공!':'괜찮아!',c:''};
+  x.fillStyle=C.white; x.font='54px "Black Han Sans", sans-serif'; x.fillText(e.h,CW/2,y+310);
+  x.fillStyle=C.orange; x.font='800 36px "Gothic A1", sans-serif'; x.fillText(e.c||'',CW/2,y+366);
   x.fillStyle=C.orange; x.fillRect(0,GR-4,CW,10);
   x.fillStyle=C.deep; for(let i=0;i<16;i++){ x.fillRect((i*173)%CW, GR+30+(i*29)%60, 24+(i%3)*14, 5); }
-  const run=IMG.run; if(run.complete&&run.naturalWidth){ const h=290, w=h*run.naturalWidth/run.naturalHeight; x.drawImage(run,170,GR-h,w,h); }
+  const run=IMG.run; if(run.complete&&run.naturalWidth){ const h=250, w=h*run.naturalWidth/run.naturalHeight; x.drawImage(run,170,GR-h,w,h); }
   const cone=(cx,h)=>{ x.fillStyle=C.orange; x.beginPath(); x.moveTo(cx,GR-h); x.lineTo(cx+h*0.42,GR); x.lineTo(cx-h*0.42,GR); x.closePath(); x.fill(); x.fillStyle=C.white; x.fillRect(cx-h*0.12,GR-h*0.5,h*0.24,10); };
   cone(720,110); cone(880,150);
   return new Promise(res=>c.toBlob(res,'image/png'));
