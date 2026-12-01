@@ -162,13 +162,13 @@ const shareBtn=document.getElementById('shareBtn'), restartBtn=document.getEleme
 bestEl.textContent='BEST '+best;
 
 /* 상태 */
-let phase=0, state='ready', speed, dist, score, time, obs, items, pops, bonus, gap, frame, puffs, flag, cleared, clearT, pinX;
+let boostT=0, phase=0, state='ready', speed, dist, score, time, obs, items, pops, bonus, gap, frame, puffs, flag, cleared, clearT, pinX;
 const P={x:70,y:GROUND,vy:0,hold:false,ground:true};
 function reset(){
   shareBtn.hidden=true; restartBtn.hidden=true; homeBtn.hidden=true;   // 달리는 동안엔 버튼 숨김
   howBtn.hidden = state!=='ready';
   speed=8; dist=0; score=0; time=0; obs=[]; items=[]; pops=[]; bonus=0; gap=520; frame=0; puffs=[];
-  flag=null; cleared=false; clearT=0; pinX=150;
+  flag=null; cleared=false; clearT=0; boostT=0; pinX=150;
   Object.assign(P,{y:GROUND,vy:0,ground:true});
 }
 reset();
@@ -207,7 +207,7 @@ function update(k){
   time+=k/60;
   if(buffer>0) buffer-=k;
   if(P.ground) phase += (0.13 + speed*0.008)*k;
-  speed=Math.min(18, 8 + time*0.12);
+  speed=Math.min(18, 8 + time*0.12) * (boostT>0 ? 1.35 : 1);   // 1분 통과 직후 부스터
   const dx=speed*k; dist+=dx; score+=dx*0.05; pinX-=dx;
 
   if(!P.ground){
@@ -222,9 +222,10 @@ function update(k){
   if(flagSoon){ flag={x:W+40}; }
   if(!flagSoon && !(flag && flag.x>P.x-40)){ gap-=dx; if(gap<=0) spawn(); }
   if(flag){ flag.x-=dx;
-    if(!cleared && flag.x<P.x+20){ cleared=true; clearT=150; score+=100; }
+    if(!cleared && flag.x<P.x+20){ cleared=true; clearT=210; boostT=240; score+=100; }
     if(flag.x<-80) flag=null; }
   if(clearT>0) clearT-=k;
+  if(boostT>0) boostT-=k;
 
   obs.forEach(o=>o.x-=dx); obs=obs.filter(o=>o.x>-80);
   items.forEach(it=>it.x-=dx); items=items.filter(it=>it.x>-60&&!it.got);
@@ -249,12 +250,32 @@ function addPuff(n){ for(let i=0;i<n;i++) puffs.push({x:P.x+16,y:GROUND-4,vx:Mat
 
 function die(){
   state='over';
-  const s=Math.floor(score);
+  const s=Math.floor(score); prevBest=best;
   if(s>best){best=s;try{localStorage.setItem('ddak1-best',best)}catch(e){} bestEl.textContent='BEST '+best;}
-  const line = `♬딱 1분만 숨차게 달려가고 있어~♬\n\nWhOLLiN의 '딱 1분만' 들으면서 같이 달려볼래?\n🔗 ${GAME_URL}\n\nWhOLLiN의 '딱 1분만' 들어볼래?\n💿 https://lnk.to/WhOLLiN_CLOSER\n\n#WhOLLiN #홀린 #다가서다 #CLOSER #딱1분만`;
+  const line = `♬딱 1분만 숨차게 달려가고 있어~♬\n\nWhOLLiN의 '딱 1분만' 들으면서 같이 달려볼래?\n🔗 ${GAME_URL}\n\n#WhOLLiN #홀린 #다가서다 #CLOSER #딱1분만`;
   shareEl.href='https://twitter.com/intent/tweet?text='+encodeURIComponent(line);
   shareEl.setAttribute('aria-disabled','false');
-  shareBtn.disabled=false; shareBtn.hidden=false; restartBtn.hidden=false; homeBtn.hidden=false; lastShare={score:s,cleared,line};
+  const newBest = s>=best && s>0 && prevBest<s;
+  ending = endingFor(s, cleared, newBest);
+  shareBtn.disabled=false; shareBtn.hidden=false; restartBtn.hidden=false; homeBtn.hidden=false; lastShare={score:s,cleared,line,ending};
+}
+// 점수 구간별 엔딩 멘트 (1분 완주 ≈ 2,000점 전후)
+let ending=null, prevBest=0;
+function endingFor(s, cleared, newBest){
+  // h: 헤드라인 · c: 다음 도전 줄 · b: 최고 기록 줄
+  let e; const t=Math.floor(time), left=Math.max(1,60-t);
+  if(cleared){
+    if(s>=4000)      e={h:'무작정 뛰어왔지', c:'어딘가에 홀린 듯이'};
+    else if(s>=3000) e={h:`4,000점까지 ${(4000-s).toLocaleString()}점!`, c:'아주 잠깐 wait, 딱 1판만'};
+    else             e={h:`3,000점까지 ${(3000-s).toLocaleString()}점!`, c:'숨차게 달려가고 있어'};
+  } else {
+    if(t<15)         e={h:'괜찮아, 몸 풀기였지?', c:`깃발까지 딱 ${left}초만!`};
+    else if(t<35)    e={h:'더 잘할 수 있어!', c:'깃발까지 걸음을 재촉해 봐'};
+    else if(t<50)    e={h:'절반 넘게 달렸어!', c:'아주 조금만 더 RUN'};
+    else             e={h:`딱 ${left}초만 더!`, c:'아쉬우니까 딱 1판만 더!'};
+  }
+  e.b = newBest ? '🏆 최고 기록 갱신!' : `최고 기록 ${best.toLocaleString()}점`;
+  return e;
 }
 let lastShare=null;
 
@@ -281,6 +302,7 @@ function draw(){
 
   if(state==='ready') readyScreen();
   if(state==='over') overScreen();
+  if(boostT>0 && state==='run') drawBoost();
   if(clearT>0 && state==='run') clearBanner();
 }
 
@@ -349,7 +371,10 @@ function hud(){
   // 남은 1분
   const left=Math.max(0,GOAL_SEC-time);
   g.font='20px "Black Han Sans", sans-serif'; g.textAlign='left'; g.fillStyle=C.orange;
-  g.fillText(cleared ? 'STILL RUNNING +'+mmss(time-GOAL_SEC) : '딱 1분만  '+mmss(left), 20, 36);
+  if(cleared){
+    g.font=(W<700?16:18)+'px "Black Han Sans", sans-serif'; g.fillText('언제까지라도 달려갈게 너에게', 20, 32);
+    g.fillStyle=C.white; g.font='16px "Black Han Sans", sans-serif'; g.fillText('+'+mmss(time-GOAL_SEC), 20, 56);
+  } else g.fillText('딱 1분만  '+mmss(left), 20, 36);
   // 진행 바
   if(!cleared){ g.fillStyle=C.deep; g.fillRect(20,46,160,4); g.fillStyle=C.orange; g.fillRect(20,46,160*Math.min(1,time/GOAL_SEC),4); }
   g.textAlign='right'; g.fillStyle=C.white; g.font='26px "Black Han Sans", sans-serif';
@@ -370,19 +395,30 @@ function readyScreen(){
 function overScreen(){
   g.textAlign='center';
   const n=W<700;
-  g.fillStyle=C.orange;
-  if(cleared){ g.font='34px "Black Han Sans", sans-serif'; g.fillText('완주 성공!',W/2,96); }
-  else { g.font='34px "Black Han Sans", sans-serif'; g.fillText('괜찮아!',W/2,96); }
-  g.fillStyle=C.white; g.font='20px "Black Han Sans", sans-serif';
-  g.fillText(`${Math.floor(score)}점 (보너스 +${bonus}) · 최고 ${best}점`,W/2,142);
-  g.fillStyle=C.soft; g.font='16px "Gothic A1", sans-serif';
-  g.fillText('아래 버튼으로 다시 달리기',W/2,170);
+  const e=ending||{h:'괜찮아!',s:''};
+  g.save(); g.globalAlpha=0.82; g.fillStyle=C.blue; round(W*0.1,56,W*0.8,140,14); g.fill(); g.restore();   // 글자 뒤 배경띠
+  g.fillStyle=C.orange; g.font=(n?26:32)+'px "Black Han Sans", sans-serif'; g.fillText(e.h,W/2,88);
+  g.fillStyle=C.white; g.font=(n?17:20)+'px "Black Han Sans", sans-serif'; g.fillText(e.c||'',W/2,122);
+  g.fillStyle= e.b&&e.b.startsWith('🏆') ? C.orange : C.soft; g.font='800 '+(n?13:15)+'px "Gothic A1", sans-serif'; g.fillText(e.b||'',W/2,152);
+  g.fillStyle=C.soft; g.font='13px "Gothic A1", sans-serif';
+  g.fillText('아래 버튼으로 다시 달리기',W/2,180);
 }
 function clearBanner(){
-  const a=Math.min(1,clearT/30);
-  g.globalAlpha=a; logo(IMG.swy,104,360);
-  g.textAlign='center'; g.fillStyle=C.orange; g.font='20px "Black Han Sans", sans-serif';
-  g.fillText('딱 1분 완주! +100',W/2,160); g.globalAlpha=1;
+  const a=Math.min(1,clearT/30), n=W<700;
+  g.globalAlpha=a; logo(IMG.swy,n?80:92,n?260:320);
+  g.textAlign='center'; g.fillStyle=C.orange; g.font=(n?18:22)+'px "Black Han Sans", sans-serif';
+  g.fillText('딱 1분 완주! +100',W/2,n?136:150);
+  g.fillStyle=C.white; g.font=(n?20:26)+'px "Black Han Sans", sans-serif';
+  const blink = Math.floor(frame/8)%2 ? C.white : C.orange; g.fillStyle=blink;
+  g.fillText('어딘가에 홀린 듯이, 무작정 달려!',W/2,n?166:186);
+  g.fillStyle=C.soft; g.font='500 14px "Gothic A1", sans-serif'; g.fillText('∞ 무한 질주 모드 ON · 언제까지라도 달려갈게',W/2,n?188:210);
+  g.globalAlpha=1;
+}
+function drawBoost(){   // 부스터 중 속도선
+  const a=Math.min(1,boostT/40)*0.9; g.globalAlpha=a; g.fillStyle=C.white;
+  for(let i=0;i<14;i++){ const y=20+(i*23)%(GROUND-40), len=40+(i*37)%90, x=((i*131 - dist*2.2)%(W+200)+W+200)%(W+200)-100;
+    g.fillRect(x,y,len,2); }
+  g.globalAlpha=1;
 }
 
 /* ─── BGM: 메인 화면은 0:00부터, 게임 중엔 0:50부터 페이드 인 ─── */
@@ -448,7 +484,7 @@ async function drawCard(info){
   x.fillStyle=C.orange; x.font='230px "Black Han Sans", sans-serif'; const sc=String(info.score), sw=x.measureText(sc).width;
   x.fillText(sc,CW/2-36,y+265);
   x.textAlign='left'; x.fillStyle=C.white; x.font='58px "Black Han Sans", sans-serif'; x.fillText('점',CW/2-36+sw/2+16,y+265); x.textAlign='center';
-  x.fillStyle=C.soft; x.font='500 36px "Gothic A1", sans-serif'; x.fillText(info.cleared?'딱 1분 완주 성공! 숨차게 달려가고 있어':'괜찮아! 다시 달리면 돼',CW/2,y+345);
+  x.fillStyle=C.soft; x.font='500 36px "Gothic A1", sans-serif'; x.fillText(info.ending ? info.ending.h : (info.cleared?'딱 1분만 완주 성공!':'괜찮아!'),CW/2,y+345);
   x.fillStyle=C.orange; x.fillRect(0,GR-4,CW,10);
   x.fillStyle=C.deep; for(let i=0;i<16;i++){ x.fillRect((i*173)%CW, GR+30+(i*29)%60, 24+(i%3)*14, 5); }
   const run=IMG.run; if(run.complete&&run.naturalWidth){ const h=290, w=h*run.naturalWidth/run.naturalHeight; x.drawImage(run,170,GR-h,w,h); }
